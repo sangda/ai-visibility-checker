@@ -108,7 +108,8 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 
 <div class="cta">
   Built by an independent SEO / AI-search auditor. Want a human to check the other two things that decide AI citations - <b>extractability</b> (is your pricing plain text or locked in JS/images?) and <b>schema</b> - and hand you a prioritized fix list?
-  <a href="https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema" target="_blank" rel="noopener">AI Visibility Audit (from $20) &rarr;</a>
+  <a href="https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema" target="_blank" rel="noopener" onclick="trackCta()">AI Visibility Audit (from $20) &rarr;</a>
+  <div class="note" style="margin-top:10px">Privacy: the text you paste never leaves your browser. This page only pings an anonymous hit counter (no cookies, no identifiers) so the author can tell if anyone finds the tool useful.</div>
 </div>
 </div>
 
@@ -264,6 +265,30 @@ function copyEl(id, btn) {
   });
 }
 loadExample();
+</script>
+<script>
+/* Anonymous daily counters (no cookies, no personal data): page views + CTA clicks.
+   Stored on a free hit-counter API; read daily by the server snapshot script. */
+(function () {
+  var NS = "sangda-e6";
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+  }
+  function hit(key) {
+    try {
+      fetch("https://abacus.jasoncameron.dev/hit/" + NS + "/" + key, { mode: "cors", cache: "no-store", keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function once(name, key) {
+    try {
+      if (!sessionStorage.getItem(name)) { sessionStorage.setItem(name, "1"); hit(key); }
+    } catch (e) { hit(key); }
+  }
+  var d = dayKey();
+  once("e6pv_" + d, "pv-" + d);
+  window.trackCta = function () { once("e6cta_" + d, "cta-" + d); return true; };
+})();
 </script>
 </body>
 </html>
