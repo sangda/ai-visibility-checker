@@ -1,0 +1,23 @@
+name: Daily health check
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC = 09:00 Beijing
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check tool page is up and contains the checker
+        run: |
+          set -e
+          html=$(curl -fsSL https://sangda.github.io/ai-visibility-checker/)
+          echo "$html" | grep -q "AI Visibility Checker"
+          echo "$html" | grep -q "OAI-SearchBot"
+          echo "OK: tool page is live ($(echo "$html" | wc -c) bytes)"
+      - name: Check Fiverr CTA link still resolves
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -L "https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema")
+          echo "Fiverr CTA HTTP $code"
+          test "$code" -lt 400
