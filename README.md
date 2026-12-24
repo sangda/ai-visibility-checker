@@ -4,7 +4,7 @@ A free, browser-only tool that tells you whether the AI search crawlers can actu
 
 Paste your `robots.txt` and it shows, for 10 crawlers, whether they are **allowed**, **blocked**, or have **no rule** - plus the exact rule that matched, a verdict, and a ready-to-paste fixed `robots.txt`. A second tab generates an `llms.txt`.
 
-**Live demo:** https://wbapp-u4dv36uotddl37vrzbjhtq.app.workbuddy.cc/?sharecode=DATNQVLYRI
+**Live demo:** https://sangda.github.io/ai-visibility-checker/ (GitHub Pages) - mirror: https://wbapp-u4dv36uotddl37vrzbjhtq.app.workbuddy.cc/?sharecode=DATNQVLYRI
 
 ## What it checks
 
