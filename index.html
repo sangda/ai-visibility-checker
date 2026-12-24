@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Visibility Checker - is your robots.txt blocking ChatGPT, Claude, Perplexity?</title>
+<meta name="description" content="Paste your robots.txt and instantly see whether OAI-SearchBot, Claude-SearchBot, PerplexityBot, GPTBot and Google-Extended can crawl your site. Free, runs in your browser, nothing is uploaded.">
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--txt:#e7e9ee;--dim:#9aa3b2;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5b942;--acc:#6ea8fe}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-size:26px;margin:0 0 8px;letter-spacing:-.2px}
+header p{margin:0;color:var(--dim);max-width:70ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+textarea,input{width:100%;background:#0c0e12;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:10px 12px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+textarea{min-height:230px}
+input{font-family:inherit;font-size:14px;margin-bottom:8px}
+button{background:var(--acc);color:#0b1220;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:14px}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--txt)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:rgba(62,207,142,.15);color:var(--ok)}
+.b-bad{background:rgba(255,107,107,.15);color:var(--bad)}
+.b-warn{background:rgba(245,185,66,.15);color:var(--warn)}
+.b-dim{background:rgba(154,163,178,.12);color:var(--dim)}
+.note{color:var(--dim);font-size:13px;margin:10px 0 0}
+pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre-wrap;word-break:break-word}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.v-bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35)}
+.v-warn{background:rgba(245,185,66,.10);border:1px solid rgba(245,185,66,.35)}
+.v-ok{background:rgba(62,207,142,.10);border:1px solid rgba(62,207,142,.35)}
+.cta{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font-size:13.5px}
+.cta a{color:var(--acc)}
+.tabs{display:flex;gap:6px;margin:20px 0 0}
+.tabs button{background:transparent;color:var(--dim);border:1px solid var(--line);font-weight:500}
+.tabs button.on{background:var(--panel);color:var(--txt);border-color:var(--txt)}
+.hide{display:none}
+.field{margin-bottom:8px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI Visibility Checker</h1>
+  <p>Paste your <code>robots.txt</code> and see in one second whether the AI search crawlers can actually reach you. Runs 100% in your browser - nothing is uploaded, no signup.</p>
+</header>
+
+<div class="tabs">
+  <button id="tab1" class="on" onclick="showTab(1)">1. Diagnose robots.txt</button>
+  <button id="tab2" onclick="showTab(2)">2. Build llms.txt</button>
+</div>
+
+<section id="sec1">
+<div class="grid">
+  <div class="card">
+    <h2>Your robots.txt</h2>
+    <textarea id="robots" placeholder="Paste the full content of https://yourdomain.com/robots.txt here"></textarea>
+    <div class="row">
+      <button onclick="run()">Check it</button>
+      <button class="ghost" onclick="loadExample()">Load example (blocked)</button>
+      <button class="ghost" onclick="loadGood()">Load example (good)</button>
+    </div>
+    <p class="note">Tip: open <code>yourdomain.com/robots.txt</code> in a tab, copy all, paste here. A 404 means "everything allowed" - that is fine.</p>
+  </div>
+  <div class="card">
+    <h2>Result</h2>
+    <div id="verdict" class="verdict v-warn">Waiting for input...</div>
+    <table id="tbl"><tbody></tbody></table>
+    <p class="note" id="hint"></p>
+  </div>
+</div>
+<div class="card" style="margin-top:18px">
+  <h2>Ready-to-paste fix</h2>
+  <pre id="fix">Run a check first.</pre>
+  <div class="row"><button class="ghost" onclick="copyEl('fix', this)">Copy fix</button></div>
+  <p class="note">This preset lets AI <b>search</b> crawlers in (ChatGPT search, Claude search, Perplexity, Google AI Overviews) while optionally blocking <b>training-only</b> crawlers (GPTBot, ClaudeBot, CCBot). Remove the training block if you want everything in.</p>
+</div>
+</section>
+
+<section id="sec2" class="hide">
+<div class="grid">
+  <div class="card">
+    <h2>Site facts</h2>
+    <div class="field"><label>Site name</label><input id="s_name" placeholder="Acme Analytics"></div>
+    <div class="field"><label>One-line summary</label><input id="s_desc" placeholder="Privacy-first web analytics for small SaaS teams."></div>
+    <div class="field"><label>Homepage URL</label><input id="s_url" placeholder="https://acme.example/"></div>
+    <div class="field"><label>Key pages (one per line: Title | URL | one-line note)</label>
+    <textarea id="s_pages" style="min-height:150px" placeholder="Pricing | https://acme.example/pricing | Plans, limits and prices in plain text&#10;Docs | https://acme.example/docs | Setup guides and API reference"></textarea></div>
+    <div class="row"><button onclick="buildLlms()">Generate llms.txt</button></div>
+  </div>
+  <div class="card">
+    <h2>llms.txt</h2>
+    <pre id="llmsOut">Fill the left side and click Generate.</pre>
+    <div class="row"><button class="ghost" onclick="copyEl('llmsOut', this)">Copy</button></div>
+    <p class="note">Save as <code>/llms.txt</code> at your domain root. It is a convention, not a standard - it helps some AI tools find your key pages, and it costs nothing.</p>
+  </div>
+</div>
+</section>
+
+<div class="cta">
+  Built by an independent SEO / AI-search auditor. Want a human to check the other two things that decide AI citations - <b>extractability</b> (is your pricing plain text or locked in JS/images?) and <b>schema</b> - and hand you a prioritized fix list?
+  <a href="https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema" target="_blank" rel="noopener">AI Visibility Audit (from $20) &rarr;</a>
+</div>
+</div>
+
+<script>
+var BOTS = [
+  ["OAI-SearchBot", "ChatGPT search (live citations)"],
+  ["ChatGPT-User", "ChatGPT browsing when a user asks it to open a page"],
+  ["GPTBot", "OpenAI model training (not search)"],
+  ["Claude-SearchBot", "Claude search / citations"],
+  ["Claude-User", "Claude fetching a page on user request"],
+  ["ClaudeBot", "Anthropic model training"],
+  ["PerplexityBot", "Perplexity search index"],
+  ["Google-Extended", "Gemini training (does NOT control AI Overviews)"],
+  ["Googlebot", "Google Search - needed for AI Overviews"],
+  ["CCBot", "Common Crawl (feeds many models)"]
+];
+
+function parseRobots(text) {
+  var groups = {}; // ua -> [{type:'allow'|'disallow', path}]
+  var cur = [], lastWasUA = false;
+  text.split(/\r?\n/).forEach(function (raw) {
+    var line = raw.replace(/#.*$/, "").trim();
+    if (!line) return;
+    var i = line.indexOf(":");
+    if (i < 0) return;
+    var k = line.slice(0, i).trim().toLowerCase();
+    var v = line.slice(i + 1).trim();
+    if (k === "user-agent") {
+      if (!lastWasUA) cur = [];
+      cur.push(v.toLowerCase());
+      lastWasUA = true;
+      cur.forEach(function (ua) { if (!groups[ua]) groups[ua] = []; });
+    } else if (k === "allow" || k === "disallow") {
+      lastWasUA = false;
+      cur.forEach(function (ua) { groups[ua].push({ type: k, path: v || "/" }); });
+    } else {
+      lastWasUA = false;
+    }
+  });
+  return groups;
+}
+
+function matchPath(rules, path) {
+  // longest matching rule wins; Allow wins ties
+  var best = null;
+  rules.forEach(function (r) {
+    if (r.type === "disallow" && r.path === "") return; // empty disallow = allow all
+    var p = r.path.replace(/\*/g, "");
+    if (path.indexOf(p) === 0) {
+      if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.type === "allow")) best = r;
+    }
+  });
+  return best;
+}
+
+function checkBot(groups, bot) {
+  var key = bot.toLowerCase();
+  var exact = groups[key];
+  var wildcard = groups["*"];
+  var grp = exact || wildcard;
+  if (!grp) return { state: "none", rule: null, via: null };
+  var m = matchPath(grp, "/");
+  if (!m) return { state: "allow", rule: null, via: exact ? bot : "*" };
+  return { state: m.type === "disallow" ? "block" : "allow", rule: m, via: exact ? bot : "*" };
+}
+
+function run() {
+  var text = document.getElementById("robots").value;
+  var groups = parseRobots(text);
+  var rows = [], blocked = [], warnings = [];
+  BOTS.forEach(function (b) {
+    var r = checkBot(groups, b[0]);
+    var badge, state = r.state;
+    if (state === "block") { badge = '<span class="badge b-bad">BLOCKED</span>'; blocked.push(b[0]); }
+    else if (state === "allow" && r.rule) badge = '<span class="badge b-ok">Allowed</span>';
+    else if (state === "allow") badge = '<span class="badge b-dim">No rule (allowed)</span>';
+    else badge = '<span class="badge b-dim">No rule (allowed)</span>';
+    var why = r.rule ? "Disallow/Allow " + r.rule.path + " via " + r.via : (r.via ? "matched group: " + r.via : "no matching User-agent group");
+    rows.push("<tr><td>" + b[0] + "</td><td>" + badge + "<div class='note' style='margin:2px 0 0'>" + b[1] + "<br>" + why + "</div></td></tr>");
+    if (state === "block" && /SearchBot|ChatGPT-User|PerplexityBot|Googlebot|Claude-User/.test(b[0])) warnings.push(b[0]);
+  });
+  document.querySelector("#tbl tbody").innerHTML = rows.join("");
+  var v = document.getElementById("verdict");
+  if (warnings.length) {
+    v.className = "verdict v-bad";
+    v.innerHTML = "&#9888; " + warnings.length + " AI <b>search</b> crawler(s) blocked: " + warnings.join(", ") + ". People who ask ChatGPT / Claude / Perplexity about you will not find your pages.";
+  } else if (blocked.length) {
+    v.className = "verdict v-warn";
+    v.innerHTML = "Search crawlers can get in. Training-only crawlers blocked: " + blocked.join(", ") + ". That is a valid choice - just make sure it is on purpose.";
+  } else {
+    v.className = "verdict v-ok";
+    v.innerHTML = "&#10003; No AI crawler is blocked by this robots.txt.";
+  }
+  var hasWildcardBlock = (groups["*"] || []).some(function (r) { return r.type === "disallow" && (r.path === "/" || r.path === "/*"); });
+  document.getElementById("hint").textContent = hasWildcardBlock
+    ? "Note: your wildcard group (User-agent: *) blocks the whole site. Every bot without its own group - including new AI crawlers - is blocked."
+    : "Reminder: a WAF / CDN rule can block these bots at the edge even when robots.txt allows them. Check your firewall logs if traffic still does not show up.";
+  document.getElementById("fix").textContent = buildFix(warnings.length > 0, hasWildcardBlock);
+}
+
+function buildFix(hasWarn, wildcardBlock) {
+  return [
+    "# --- AI SEARCH crawlers: keep these allowed ---",
+    "User-agent: OAI-SearchBot", "Allow: /", "",
+    "User-agent: ChatGPT-User", "Allow: /", "",
+    "User-agent: Claude-SearchBot", "Allow: /", "",
+    "User-agent: Claude-User", "Allow: /", "",
+    "User-agent: PerplexityBot", "Allow: /", "",
+    "# Googlebot is already allowed by default; Google-Extended only controls Gemini training",
+    "User-agent: Google-Extended", "Allow: /", "",
+    "# --- TRAINING-only crawlers: optional block (delete this block to allow them) ---",
+    "User-agent: GPTBot", "Disallow: /", "",
+    "User-agent: ClaudeBot", "Disallow: /", "",
+    "User-agent: CCBot", "Disallow: /", "",
+    "# Tip: do NOT put 'Disallow: /' under 'User-agent: *' - it blocks every new bot by default.",
+    wildcardBlock ? "# WARNING: you currently have a wildcard block; replace it with the rules above." : ""
+  ].filter(function (l, i, a) { return !(l === "" && a[i - 1] === ""); }).join("\n").trim() + "\n";
+}
+
+function loadExample() {
+  document.getElementById("robots").value = "User-agent: *\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /";
+  run();
+}
+function loadGood() {
+  document.getElementById("robots").value = "User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /";
+  run();
+}
+function showTab(n) {
+  document.getElementById("sec1").className = n === 1 ? "" : "hide";
+  document.getElementById("sec2").className = n === 2 ? "" : "hide";
+  document.getElementById("tab1").className = n === 1 ? "on" : "";
+  document.getElementById("tab2").className = n === 2 ? "on" : "";
+}
+function buildLlms() {
+  var name = (document.getElementById("s_name").value || "Your Site").trim();
+  var desc = (document.getElementById("s_desc").value || "").trim();
+  var url = (document.getElementById("s_url").value || "https://example.com/").trim();
+  var pages = document.getElementById("s_pages").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+    var p = l.split("|").map(function (x) { return x.trim(); });
+    return "- [" + (p[0] || "Page") + "](" + (p[1] || url) + ")" + (p[2] ? ": " + p[2] : "");
+  });
+  var out = "# " + name + "\n\n";
+  if (desc) out += "> " + desc + "\n\n";
+  out += "## Key pages\n" + (pages.length ? pages.join("\n") : "- [Home](" + url + ")") + "\n\n";
+  out += "## About\n- [About](" + url.replace(/\/$/, "") + "/about): who we are and what we do\n";
+  out += "## Contact\n- Email: hello@yourdomain.com\n";
+  document.getElementById("llmsOut").textContent = out;
+}
+function copyEl(id, btn) {
+  var t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(function () {
+    var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1200);
+  });
+}
+loadExample();
+</script>
+</body>
+</html>
