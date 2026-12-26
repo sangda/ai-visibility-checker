@@ -9,15 +9,26 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check tool page is up and contains the checker
+      - name: Check tool page is up and contains the checker and CTA links
         run: |
           set -e
-          html=$(curl -fsSL https://sangda.github.io/ai-visibility-checker/)
+          html=$(curl -fsSL "https://sangda.github.io/ai-visibility-checker/?health=$(date +%s)")
           echo "$html" | grep -q "AI Visibility Checker"
           echo "$html" | grep -q "OAI-SearchBot"
-          echo "OK: tool page is live ($(echo "$html" | wc -c) bytes)"
-      - name: Check Fiverr CTA link still resolves
+          echo "$html" | grep -q "audit-your-site-for-ai-search-visibility-crawlers-and-schema"
+          echo "$html" | grep -q "create-an-llms-txt-file-and-fix-robots-txt-for-ai-search-crawlers"
+          echo "$html" | grep -q "payhip.com/b/bYPnh"
+          echo "OK: tool page live with all 3 CTAs ($(echo "$html" | wc -c) bytes)"
+      - name: Probe Fiverr links (warn-only on bot wall; fail only on 404)
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -L "https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema")
-          echo "Fiverr CTA HTTP $code"
-          test "$code" -lt 400
+          for url in \
+            "https://www.fiverr.com/sangrongda/audit-your-site-for-ai-search-visibility-crawlers-and-schema" \
+            "https://www.fiverr.com/sangrongda/create-an-llms-txt-file-and-fix-robots-txt-for-ai-search-crawlers"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -L -m 20 -A "Mozilla/5.0" "$url" || echo "000")
+            echo "$url -> HTTP $code"
+            if [ "$code" = "404" ]; then
+              echo "::error::$url returned 404 (gig missing)"
+              exit 1
+            fi
+          done
+          echo "Done (403/429 treated as Cloudflare bot wall, non-blocking; 404 fails)."
