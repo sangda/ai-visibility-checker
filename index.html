@@ -45,6 +45,9 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 .v-bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35)}
 .v-warn{background:rgba(245,185,66,.10);border:1px solid rgba(245,185,66,.35)}
 .v-ok{background:rgba(62,207,142,.10);border:1px solid rgba(62,207,142,.35)}
+.scorebox{display:flex;gap:16px;align-items:center;background:#0c0e12;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.score-num{font-size:36px;font-weight:800;line-height:1.05}
+.score-label{font-size:12px;color:var(--dim);margin-bottom:2px}
 .cta{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font-size:13.5px}
 .cta a{color:var(--acc)}
 .tabs{display:flex;gap:6px;margin:20px 0 0}
@@ -81,7 +84,20 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
   </div>
   <div class="card">
     <h2>Result</h2>
-    <div id="verdict" class="verdict v-warn">Waiting for input...</div>
+    <div class="scorebox">
+  <div style="min-width:92px">
+    <div class="score-label">AI Search Score</div>
+    <div id="score" class="score-num">-</div>
+  </div>
+  <div style="flex:1">
+    <div id="scoreSub" class="note" style="margin:0">Score = share of 6 AI <b>search</b> crawlers allowed (ChatGPT, Claude, Perplexity, Google).</div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" onclick="shareLink(this)">Copy share link</button>
+      <button class="ghost" onclick="copyShareText(this)">Copy result summary</button>
+    </div>
+  </div>
+</div>
+<div id="verdict" class="verdict v-warn">Waiting for input...</div>
     <table id="tbl"><tbody></tbody></table>
     <p class="note" id="hint"></p>
   </div>
@@ -127,6 +143,8 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 </div>
 
 <script>
+var LAST_SHARE = null;
+var suppressHash = false;
 var BOTS = [
   ["OAI-SearchBot", "ChatGPT search (live citations)"],
   ["ChatGPT-User", "ChatGPT browsing when a user asks it to open a page"],
@@ -221,6 +239,18 @@ function run() {
     ? "Note: your wildcard group (User-agent: *) blocks the whole site. Every bot without its own group - including new AI crawlers - is blocked."
     : "Reminder: a WAF / CDN rule can block these bots at the edge even when robots.txt allows them. Check your firewall logs if traffic still does not show up.";
   document.getElementById("fix").textContent = buildFix(warnings.length > 0, hasWildcardBlock);
+  var SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Googlebot"];
+  var allowedSearch = 0;
+  SEARCH_BOTS.forEach(function (b) { if (checkBot(groups, b).state !== "block") allowedSearch++; });
+  var score = Math.round(allowedSearch * 10 / SEARCH_BOTS.length);
+  var scEl = document.getElementById("score");
+  scEl.textContent = score + "/10";
+  scEl.style.color = score >= 9 ? "var(--ok)" : (score >= 5 ? "var(--warn)" : "var(--bad)");
+  document.getElementById("scoreSub").textContent = allowedSearch + " of " + SEARCH_BOTS.length + " AI search crawlers allowed" + (warnings.length ? " - blocked: " + warnings.join(", ") : " - all clear.");
+  LAST_SHARE = { score: score, allowed: allowedSearch, total: SEARCH_BOTS.length, warnings: warnings.slice(), text: text };
+  if (!suppressHash && text.trim()) {
+    try { history.replaceState(null, "", buildShareUrl(text)); } catch (e) {}
+  }
 }
 
 function buildFix(hasWarn, wildcardBlock) {
@@ -277,7 +307,52 @@ function copyEl(id, btn) {
     var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1200);
   });
 }
-loadExample();
+function b64urlEncode(str) {
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str) {
+  var s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function buildShareUrl(text) {
+  return location.origin + location.pathname + "#r=" + b64urlEncode(text);
+}
+function shareLink(btn) {
+  var url = location.href.split("#")[0];
+  if (LAST_SHARE && LAST_SHARE.text.trim() && LAST_SHARE.text.length <= 6000) {
+    url = buildShareUrl(LAST_SHARE.text);
+    try { history.replaceState(null, "", url); } catch (e) {}
+  } else {
+    url += "#s=" + (LAST_SHARE ? LAST_SHARE.score : "na");
+  }
+  navigator.clipboard.writeText(url).then(function () {
+    var o = btn.textContent; btn.textContent = "Link copied"; setTimeout(function () { btn.textContent = o; }, 1400);
+  });
+}
+function copyShareText(btn) {
+  var s = LAST_SHARE;
+  var lines = ["AI Search Crawler Score: " + (s ? s.score : 0) + "/10 - " + (s ? s.allowed : 0) + "/" + (s ? s.total : 6) + " AI search crawlers allowed."];
+  if (s && s.warnings.length) lines.push("Blocked search crawlers: " + s.warnings.join(", ") + ".");
+  lines.push("Check yours free: " + location.origin + location.pathname);
+  navigator.clipboard.writeText(lines.join("\n")).then(function () {
+    var o = btn.textContent; btn.textContent = "Summary copied"; setTimeout(function () { btn.textContent = o; }, 1400);
+  });
+}
+function initPage() {
+  var h = location.hash || "";
+  if (h.indexOf("#r=") === 0) {
+    try {
+      var t = b64urlDecode(h.slice(3));
+      document.getElementById("robots").value = t;
+      suppressHash = true; run(); suppressHash = false;
+      document.getElementById("hint").textContent = "Loaded a shared robots.txt result (encoded in this URL's # fragment, never sent to any server). Edit the text and click Check it to test your own.";
+      return;
+    } catch (e) { suppressHash = false; }
+  }
+  loadExample();
+}
+initPage();
 </script>
 <script>
 /* Anonymous daily counters (no cookies, no personal data): page views + CTA clicks.
