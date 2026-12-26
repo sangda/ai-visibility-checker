@@ -18,7 +18,9 @@ jobs:
           echo "$html" | grep -q "audit-your-site-for-ai-search-visibility-crawlers-and-schema"
           echo "$html" | grep -q "create-an-llms-txt-file-and-fix-robots-txt-for-ai-search-crawlers"
           echo "$html" | grep -q "payhip.com/b/bYPnh"
-          echo "OK: tool page live with all 3 CTAs ($(echo "$html" | wc -c) bytes)"
+          echo "$html" | grep -q "payhip.com/b/Y7xUT"
+          echo "$html" | grep -q "AI Search Readiness Checklist"
+          echo "OK: tool page live with all 3 CTAs, both Payhip products and the free checklist ($(echo "$html" | wc -c) bytes)"
       - name: Probe Fiverr links (warn-only on bot wall; fail only on 404)
         run: |
           for url in \

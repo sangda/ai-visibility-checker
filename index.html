@@ -53,6 +53,16 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 .tabs{display:flex;gap:6px;margin:20px 0 0}
 .tabs button{background:transparent;color:var(--dim);border:1px solid var(--line);font-weight:500}
 .tabs button.on{background:var(--panel);color:var(--txt);border-color:var(--txt)}
+.card h3{font-size:13px;margin:18px 0 6px;color:var(--acc);font-weight:600;letter-spacing:.02em}
+.card h3:first-child{margin-top:0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;line-height:1.5}
+.chk:last-of-type{border-bottom:0}
+.chk input{width:auto;margin:3px 0 0;flex:0 0 auto;accent-color:var(--ok);cursor:pointer}
+.chk.done span{color:var(--dim)}
+.chkbar{height:8px;background:#0c0e12;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0 8px}
+#chkbarFill{height:100%;width:0;background:var(--ok);transition:width .2s}
+.chkcount{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.chkcount button{padding:6px 10px;font-size:12.5px}
 .hide{display:none}
 .field{margin-bottom:8px}
 .field label{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
@@ -63,11 +73,13 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 <header>
   <h1>AI Visibility Checker</h1>
   <p>Paste your <code>robots.txt</code> and see in one second whether the AI search crawlers can actually reach you. Runs 100% in your browser - nothing is uploaded, no signup.</p>
+  <p class="note" style="margin-top:8px">New: <a href="#checklist" onclick="showTab(3);return false">free 15-point AI Search Readiness Checklist</a> (interactive, saves your ticks in this browser).</p>
 </header>
 
 <div class="tabs">
   <button id="tab1" class="on" onclick="showTab(1)">1. Diagnose robots.txt</button>
   <button id="tab2" onclick="showTab(2)">2. Build llms.txt</button>
+  <button id="tab3" onclick="showTab(3)">3. Free checklist</button>
 </div>
 
 <section id="sec1">
@@ -131,6 +143,49 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:12
 <div class="cta">
   <b>Want it done for you?</b> I write your <code>llms.txt</code>, fix the <code>robots.txt</code> rules that block AI search crawlers, and send a paste guide - from $25, delivered in 2 days.
   <a href="https://www.fiverr.com/sangrongda/create-an-llms-txt-file-and-fix-robots-txt-for-ai-search-crawlers" target="_blank" rel="noopener" onclick="trackCta()">llms.txt + robots.txt fix (from $25) &rarr;</a>
+</div>
+</section>
+
+<section id="sec3" class="hide">
+<div class="card">
+  <h2>AI Search Readiness Checklist - free, interactive</h2>
+  <p class="note" style="margin-top:0">15 checks in 5 groups, in the order that matters: unblock the crawlers first, then help them read and quote you. Tick as you go - ticks stay in this browser only (localStorage), nothing is uploaded.</p>
+  <div class="chkbar"><div id="chkbarFill"></div></div>
+  <div class="chkcount"><b id="chkCount">0 / 15</b> done
+    <button class="ghost" onclick="resetChk()">Reset</button>
+    <button class="ghost" onclick="copyChk(this)">Copy as text</button>
+  </div>
+</div>
+<div class="card" style="margin-top:18px">
+  <h3>1. Before you edit</h3>
+  <label class="chk"><input type="checkbox" id="c1" onchange="chkChange()"><span>Backed up your current <code>robots.txt</code> (copy the file somewhere safe).</span></label>
+  <label class="chk"><input type="checkbox" id="c2" onchange="chkChange()"><span>Opened your live <code>/robots.txt</code> and know what is in it (a 404 is fine - it means everything is allowed).</span></label>
+
+  <h3>2. robots.txt - let AI search crawlers in</h3>
+  <label class="chk"><input type="checkbox" id="c3" onchange="chkChange()"><span><code>OAI-SearchBot</code> allowed (ChatGPT search citations).</span></label>
+  <label class="chk"><input type="checkbox" id="c4" onchange="chkChange()"><span><code>ChatGPT-User</code> allowed (ChatGPT opening a page when a user asks).</span></label>
+  <label class="chk"><input type="checkbox" id="c5" onchange="chkChange()"><span><code>Claude-SearchBot</code> and <code>Claude-User</code> allowed.</span></label>
+  <label class="chk"><input type="checkbox" id="c6" onchange="chkChange()"><span><code>PerplexityBot</code> allowed.</span></label>
+  <label class="chk"><input type="checkbox" id="c7" onchange="chkChange()"><span><code>Googlebot</code> allowed (it feeds Google AI Overviews too).</span></label>
+  <label class="chk"><input type="checkbox" id="c8" onchange="chkChange()"><span>No <code>User-agent: *</code> + <code>Disallow: /</code> wildcard block hiding bots you never listed.</span></label>
+  <label class="chk"><input type="checkbox" id="c9" onchange="chkChange()"><span>Training-only crawlers (<code>GPTBot</code>, <code>ClaudeBot</code>, <code>CCBot</code>, <code>Google-Extended</code>) blocked or allowed on purpose.</span></label>
+  <p class="note">Fastest way to check items 3-9: paste your robots.txt into <a href="#tab1" onclick="showTab(1);return false">tab 1</a> - it shows each bot's status and gives you a ready-to-paste fix.</p>
+
+  <h3>3. llms.txt</h3>
+  <label class="chk"><input type="checkbox" id="c10" onchange="chkChange()"><span><code>/llms.txt</code> published at the domain root: one H1 title, a one-line summary, links to your key pages.</span></label>
+  <label class="chk"><input type="checkbox" id="c11" onchange="chkChange()"><span>Every link has a one-line note on what it is for (optional: <code>/llms-full.txt</code> with the long version).</span></label>
+  <p class="note">Generate a first draft in <a href="#tab2" onclick="showTab(2);return false">tab 2</a>.</p>
+
+  <h3>4. Extractability and schema</h3>
+  <label class="chk"><input type="checkbox" id="c12" onchange="chkChange()"><span>Pricing and key facts are plain text on the page - not only in images, PDFs or JS-only tabs.</span></label>
+  <label class="chk"><input type="checkbox" id="c13" onchange="chkChange()"><span>One H1, answer-first headings, visible "last updated" dates, canonical URLs set.</span></label>
+  <label class="chk"><input type="checkbox" id="c14" onchange="chkChange()"><span>Organization + Article (or FAQPage) JSON-LD added and passes the Rich Results Test.</span></label>
+
+  <h3>5. After you publish</h3>
+  <label class="chk"><input type="checkbox" id="c15" onchange="chkChange()"><span>Day 14 re-test: ask ChatGPT / Claude / Perplexity a real buyer question, check Search Console and server logs for bot hits.</span></label>
+</div>
+<div class="cta">
+  <b>Want it printable, with the templates?</b> The <a href="https://payhip.com/b/Y7xUT" target="_blank" rel="noopener" onclick="trackCta()">AI Crawler Checklist Pack (10 pages, $9)</a> has these checks as tick-off sheets, 6 copy-paste templates and a 14-day log - code <b>LAUNCH30</b> takes 30% off. Full guide: <a href="https://payhip.com/b/bYPnh" target="_blank" rel="noopener" onclick="trackCta()">The AI Search Visibility Playbook ($14.99)</a>.
 </div>
 </section>
 
@@ -283,8 +338,51 @@ function loadGood() {
 function showTab(n) {
   document.getElementById("sec1").className = n === 1 ? "" : "hide";
   document.getElementById("sec2").className = n === 2 ? "" : "hide";
+  document.getElementById("sec3").className = n === 3 ? "" : "hide";
   document.getElementById("tab1").className = n === 1 ? "on" : "";
   document.getElementById("tab2").className = n === 2 ? "on" : "";
+  document.getElementById("tab3").className = n === 3 ? "on" : "";
+}
+var CHK_KEY = "e6chk_v1";
+function chkIds() { var a = []; for (var i = 1; i <= 15; i++) a.push("c" + i); return a; }
+function chkChange() {
+  var ids = chkIds(), done = 0, state = {};
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.checked) done++;
+    state[id] = el.checked ? 1 : 0;
+    var lab = el.parentNode;
+    if (lab && lab.className && lab.className.indexOf("chk") === 0) lab.className = el.checked ? "chk done" : "chk";
+  });
+  document.getElementById("chkCount").textContent = done + " / " + ids.length;
+  document.getElementById("chkbarFill").style.width = Math.round(done * 100 / ids.length) + "%";
+  try { localStorage.setItem(CHK_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadChk() {
+  var state = null;
+  try { state = JSON.parse(localStorage.getItem(CHK_KEY) || "null"); } catch (e) {}
+  chkIds().forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && state && state[id]) el.checked = true;
+  });
+  chkChange();
+}
+function resetChk() {
+  chkIds().forEach(function (id) { var el = document.getElementById(id); if (el) el.checked = false; });
+  try { localStorage.removeItem(CHK_KEY); } catch (e) {}
+  chkChange();
+}
+function copyChk(btn) {
+  var lines = ["AI Search Readiness Checklist (free) - " + location.origin + location.pathname + "#checklist", ""];
+  var labels = document.querySelectorAll("#sec3 .chk");
+  for (var i = 0; i < labels.length; i++) {
+    var cb = labels[i].querySelector("input");
+    lines.push((cb && cb.checked ? "[x] " : "[ ] ") + labels[i].innerText.trim());
+  }
+  navigator.clipboard.writeText(lines.join("\n")).then(function () {
+    var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1400);
+  });
 }
 function buildLlms() {
   var name = (document.getElementById("s_name").value || "Your Site").trim();
@@ -341,6 +439,8 @@ function copyShareText(btn) {
 }
 function initPage() {
   var h = location.hash || "";
+  loadChk();
+  if (h === "#checklist") { showTab(3); return; }
   if (h.indexOf("#r=") === 0) {
     try {
       var t = b64urlDecode(h.slice(3));
