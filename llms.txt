@@ -1,0 +1,24 @@
+# AI Visibility Checker
+
+> Free, browser-only tool that checks whether AI search crawlers can actually reach a site. Paste a robots.txt and see, for 10 AI crawlers, whether each one is allowed, blocked, or has no rule - plus the exact rule that matched, a ready-to-paste fixed robots.txt, and an llms.txt generator.
+
+Everything runs locally in the browser: one static HTML file, no backend, no uploads, no account. MIT-licensed and self-hostable.
+
+## Tool
+
+- [AI Visibility Checker](https://sangda.github.io/ai-visibility-checker/): Paste your robots.txt and get per-crawler verdicts for OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Google-Extended, Googlebot and CCBot (RFC 9309 matching: exact user-agent group, `User-agent: *` fallback, longest path wins, Allow wins ties), a fixed robots.txt, and an llms.txt template.
+- [Free 15-point AI Search Readiness Checklist](https://sangda.github.io/ai-visibility-checker/#checklist): Interactive checklist covering robots.txt, llms.txt, AI crawler access and content structure.
+
+## Source code
+
+- [sangda/ai-visibility-checker](https://github.com/sangda/ai-visibility-checker): MIT-licensed source - a single `index.html` with no dependencies and no build step.
+
+## Limits
+
+- Does not check WAF / CDN / IP-level blocks, `meta robots` / `X-Robots-Tag: noindex`, content extractability (plain text vs JS-only), or schema / structured data.
+
+## Optional
+
+- [llms.txt & AI crawler checklist pack](https://payhip.com/b/Y7xUT): Printable checklist and templates (paid, $9).
+- [AI Search Visibility Playbook](https://payhip.com/b/bYPnh): 13-page guide to getting cited by AI answer engines (paid, $14.99).
+- [Done-for-you llms.txt + robots.txt fix](https://www.fiverr.com/sangrongda/create-an-llms-txt-file-and-fix-robots-txt-for-ai-search-crawlers): Manual service with paste guide (paid, from $15).
