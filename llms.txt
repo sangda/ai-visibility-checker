@@ -8,6 +8,7 @@ Everything runs locally in the browser: one static HTML file, no backend, no upl
 
 - [AI Visibility Checker](https://sangda.github.io/ai-visibility-checker/): Paste your robots.txt and get per-crawler verdicts for OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Google-Extended, Googlebot and CCBot (RFC 9309 matching: exact user-agent group, `User-agent: *` fallback, longest path wins, Allow wins ties), a fixed robots.txt, and an llms.txt template.
 - [Free 15-point AI Search Readiness Checklist](https://sangda.github.io/ai-visibility-checker/#checklist): Interactive checklist covering robots.txt, llms.txt, AI crawler access and content structure.
+- [AI crawler access in the top 1,000 websites (Dec 2026 study)](https://sangda.github.io/ai-visibility-checker/ai-crawler-study.html): What the Tranco top 1,000 domains actually put in robots.txt and llms.txt for 18 AI crawlers - 20.7% block GPTBot, 12.2% block OAI-SearchBot, 22.5% publish an llms.txt.
 
 ## Source code
 

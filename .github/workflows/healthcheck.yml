@@ -21,6 +21,13 @@ jobs:
           echo "$html" | grep -q "payhip.com/b/Y7xUT"
           echo "$html" | grep -q "AI Search Readiness Checklist"
           echo "OK: tool page live with all 3 CTAs, both Payhip products and the free checklist ($(echo "$html" | wc -c) bytes)"
+      - name: Check data study page is live
+        run: |
+          set -e
+          html=$(curl -fsSL "https://sangda.github.io/ai-visibility-checker/ai-crawler-study.html?health=$(date +%s)")
+          echo "$html" | grep -q "Tranco top 1,000 domains"
+          echo "$html" | grep -q "GPTBot"
+          echo "OK: study page live ($(echo "$html" | wc -c) bytes)"
       - name: Probe Fiverr links (warn-only on bot wall; fail only on 404)
         run: |
           for url in \

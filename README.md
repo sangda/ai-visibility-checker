@@ -6,6 +6,13 @@ Paste your `robots.txt` and it shows, for 10 crawlers, whether they are **allowe
 
 **Live demo:** https://sangda.github.io/ai-visibility-checker/ (GitHub Pages) - mirror: https://wbapp-u4dv36uotddl37vrzbjhtq.app.workbuddy.cc/?sharecode=DATNQVLYRI
 
+## Data study (Dec 2026)
+
+We fetched `/robots.txt` and `/llms.txt` from the Tranco top 1,000 domains and parsed the rules for 18 AI crawlers (10 training, 8 search / user-triggered). Headline numbers: 27.8% of the 550 reachable sites block at least one AI training crawler, 20.7% block GPTBot, 12.2% block OAI-SearchBot, and 22.5% publish an `llms.txt`.
+
+- Read it: https://sangda.github.io/ai-visibility-checker/ai-crawler-study.html
+- Raw data: `study_data.json`, script: `fetch_study.py`, page generator: `build_page.py`
+
 ## What it checks
 
 | Crawler | What it does |
